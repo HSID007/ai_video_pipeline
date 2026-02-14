@@ -1,0 +1,71 @@
+{
+    "name": "AI Video Generator Pipeline",
+    "nodes": [
+        {
+            "parameters": {
+                "path": "generate-video",
+                "options": {}
+            },
+            "name": "Webhook Trigger",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ],
+            "webhookId": "dynamic-trigger"
+        },
+        {
+            "parameters": {
+                "command": "python C:/Users/huwai/Desktop/ai_video_pipeline/main_n8n.py \"{{$node[\"Webhook Trigger\"].json[\"body\"][\"topic\"]}}\""
+            },
+            "name": "Run Python Pipeline",
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                500,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "fromEmail": "ai-pipeline@n8n.local",
+                "toEmail": "user@example.com",
+                "subject": "AI Video Generation Complete!",
+                "text": "Your video for topic '{{$node[\"Webhook Trigger\"].json[\"body\"][\"topic\"]}}' has been generated and is ready in your output folder.",
+                "attachments": "={{$node[\"Run Python Pipeline\"].json[\"outputPath\"]}}"
+            },
+            "name": "Notify User",
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 1,
+            "position": [
+                750,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Run Python Pipeline",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Run Python Pipeline": {
+            "main": [
+                [
+                    {
+                        "node": "Notify User",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
